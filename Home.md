@@ -62,5 +62,10 @@ Win10 now supports soft-links as well: e.g. mklink /d $HOMEPATH/.vmodules/mmap $
 
 ### Array slicing
 I like the python approach to use ar[..10] or ar[-10 ..], and when using a range to automatically make sure that 
-lower and upper boundaries are adjusted if needed. Unfortunately V-lang doesn't have it.
+lower and upper boundaries are adjusted if needed. Unfortunately V-lang doesn't have it and you need things like:
+`ar[.. math.max(0, ar.len - 10)]` and the like.
+
+In that context, math.max() and friends seem to have issues with casting the return type. It seems they always 
+return f64 so that you actually need to write: `ar[.. u64(math.max(0, ar.len - 10))]`
+
 
