@@ -68,6 +68,6 @@ lower and upper boundaries are properly adjusted if needed. Unfortunately V-lang
 In that context, math.max() and friends seem to have issues with casting the return type. It seems they always 
 return f64 so that you actually need to write: `ar[.. u64(math.max(0, ar.len - 10))]` to work.
 
-# main() does not support ?
+### main() does not support ?
 Unfortunately `fn main() ? {..}` is not supported. The default behavior could be to panic and print the error message.
 
