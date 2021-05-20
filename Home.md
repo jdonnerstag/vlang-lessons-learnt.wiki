@@ -78,3 +78,6 @@ lower and upper boundaries are properly adjusted if needed. Unfortunately V-lang
 In that context, math.max() and friends seem to have issues with casting the return type. It seems they always 
 return f64 so that you actually need to write: `ar[.. u64(math.max(0, ar.len - 10))]` to work.
 
+# Assert with message
+V-lang has an `assert` statement, but unfortunately it does not support an optional error message, such as
+`assert my_fn() == 0, "Expected xyz to provide whatever: $1 != $2"`
