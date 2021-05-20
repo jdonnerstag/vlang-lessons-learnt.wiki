@@ -13,6 +13,16 @@ The information are no particular order.
 * `if _ := fn_that_may_throw_an_error { assert false }`
 * Within the if / else block, the error message is available
 
+This can also be used implement something like: If the preferred approach succeed, good. If it fails with an error, then use an alternative approach.
+```
+res := ""
+if res = my_fn_that_raises_an_error() {
+    // ok path
+} else {
+    res = another_function()?
+}
+```
+
 ### Inconsistent return error("..") behavior in if-expressions
 * 'return' usually means "return from a function", but in an if-expression it is not allowed
 ``` 
@@ -67,7 +77,4 @@ lower and upper boundaries are properly adjusted if needed. Unfortunately V-lang
 
 In that context, math.max() and friends seem to have issues with casting the return type. It seems they always 
 return f64 so that you actually need to write: `ar[.. u64(math.max(0, ar.len - 10))]` to work.
-
-### main() does not support ?
-Unfortunately `fn main() ? {..}` is not supported. The default behavior could be to panic and print the error message.
 
