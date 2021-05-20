@@ -61,11 +61,11 @@ v.mod: I haven't tested what will happen if you create a soft-link in <home>.vmo
 Win10 now supports soft-links as well: e.g. mklink /d $HOMEPATH/.vmodules/mmap $MY_VLIBS\modules\mmap
 
 ### Array slicing
-I like the python approach to use ar[..10] or ar[-10 ..], and when using a range to automatically make sure that 
-lower and upper boundaries are adjusted if needed. Unfortunately V-lang doesn't have it and you need things like:
+I like the python approach to use `ar[..10]` or `ar[-10 ..]`, and when using a range to automatically make sure that 
+lower and upper boundaries are properly adjusted if needed. Unfortunately V-lang doesn't have it and you need to do
 `ar[.. math.max(0, ar.len - 10)]` and the like.
 
 In that context, math.max() and friends seem to have issues with casting the return type. It seems they always 
-return f64 so that you actually need to write: `ar[.. u64(math.max(0, ar.len - 10))]`
+return f64 so that you actually need to write: `ar[.. u64(math.max(0, ar.len - 10))]` to work.
 
 
