@@ -59,3 +59,8 @@ The latter is what I'm currently using, as it makes obvious which modules the ap
 v.mod: I haven't tested what will happen if you create a soft-link in <home>.vmodules and then do an `vpm upgrade`.
 
 Win10 now supports soft-links as well: e.g. mklink /d $HOMEPATH/.vmodules/mmap $MY_VLIBS\modules\mmap
+
+### Array slicing
+I like the python approach to use ar[..10] or ar[-10 ..], and when using a range to automatically make sure that 
+lower and upper boundaries are adjusted if needed. Unfortunately V-lang doesn't have it.
+
