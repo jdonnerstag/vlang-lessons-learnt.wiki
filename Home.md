@@ -109,3 +109,16 @@ chars. We developed our own large_string module with an i64 len field.
 
 Unfortunately V has no convention which allows to use `[ .. ]` with their structs. It is currently hard-coded in V. A convention, 
 such as `ar[a .. b]` which get translated in `ar.slice(a, b)` would be a simple approach to achieve this.
+
+### vfmt 
+V comes with a source code formatter, which is a good idea. I'm all fine with it putting brackets where they belong etc., but
+I do not like that it moves and even destroys some of my comments. E.g. 
+```
+struct X {
+    x int /* = 0 */  // This field ...
+}
+```
+
+In that context, I also don't like that I'm not allowed to put in default default value. V prints a warning, which, when generating
+production code with `-prod` will fail with an error message. IMHO it make the code more readable to add default, even if its
+system defaults.
