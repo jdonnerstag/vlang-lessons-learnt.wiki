@@ -1,7 +1,7 @@
 Welcome to the vlang-lessons-learnt wiki!
 
 This repo is really only about documenting my experience with V-lang, gotchas, things to remember etc..
-The information are no particular order.
+The information are in no particular order.
 
 ### 0-chars in strings
 * `"\0"` prints a warning that 0 chars are not allowed in strings (for easy C interoperability reasons I assume)
