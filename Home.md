@@ -36,8 +36,8 @@ fn my_test() ? {
 }
 ```
 
-This does not work as expected: the function will not return with an error. Instead the compiler with complain.
-Replacing `"test"` with `a_function()?` will be accepted by the compiler, but the generated C-code will not compile.
+This does not work as expected: the function will not return with an error. Instead the V-compiler will complain.
+Replacing `"test"` with `a_function()?` will be accepted by the V-compiler, but the generated C-code will not compile.
 Instead you need to do something like:
 ``` 
 fn my_test() ? { 
@@ -78,6 +78,34 @@ lower and upper boundaries are properly adjusted if needed. Unfortunately V-lang
 In that context, math.max() and friends seem to have issues with casting the return type. It seems they always 
 return f64 so that you actually need to write: `ar[.. u64(math.max(0, ar.len - 10))]` to work.
 
-# Assert with message
+### Assert with message
 V-lang has an `assert` statement, but unfortunately it does not support an optional error message, such as
 `assert my_fn() == 0, "Expected xyz to provide whatever: $1 != $2"`
+
+`assert` also does not support multiple return values, e.g. `assert 1, 2 == 1, 2
+
+### test fails but no output
+I had a function that was causing a divide-by-zero runtime error. I first didn't know because even though 
+the result said that a test failed, no output was printed as it usually happens when a test fails. I was confused
+until I found the `-stats` option (e.g. `v -stats test .`) which prints a lot more info. And in my case, it also 
+printed the stack trace with the divide-by-zero error. => remember the `-stats` option when `v test .` fails but 
+does not print any output.
+
+### Inconsistent naming conventions for structs
+V internal structs such as string, bytes etc. are lowercase snake_case. Whereas, the examples in the documentation 
+for user created structs is CamelCase. That is not consistent.
+
+I like constants to be all UPPERCASE. Not recommended in V.
+
+### Inconsistency in import
+With `import xyz` you can import a module. But you must fully qualify the function in the source code like `xyz.my_fn()`, 
+which I like. And I fully agree that it makes it easier to read the code. Unfortunately V also has `import xyz { my_fn }` 
+which imports my_fn() into the namespace of my current module. It does not require a fully qualified name upon its use.
+
+### string, byte and arrays are limited to 2GB entries
+We have a little memory mapping modul, because we need to read files which are >10 GB. This is not possible with the built-in
+string or []byte types, as there len variable is an `int` which in V is 32bit. Which means strings can not have more then 2GB 
+chars. We developed our own large_string module with an i64 len field. 
+
+Unfortunately V has no convention which allows to use `[ .. ]` with their structs. It is currently hard-coded in V. A convention, 
+such as `ar[a .. b]` which get translated in `ar.slice(a, b)` would be a simple approach to achieve this.
