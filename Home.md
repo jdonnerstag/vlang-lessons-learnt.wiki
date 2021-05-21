@@ -122,3 +122,11 @@ struct X {
 In that context, I also don't like that I'm not allowed to put in default default value. V prints a warning, which, when generating
 production code with `-prod` will fail with an error message. IMHO it make the code more readable to add default, even if its
 system defaults.
+
+### range, at, iterator conventions
+Unfortunatly V doesn't seem to have conventions for implementing certain syntactic sugar, e.g.
+`ar[a .. b] => ar.range(a, b)`, or `ar[i] => ar.at(i)`. V seems to have a next() convention for iterators, but it's kind of half 
+only. E.g. struct `string` has no field for tracking the position in the iterator, but string does work in `for s in "abc" {}`. 
+Somehow magically some iterator struct for string must be instantiated. In user created there is no such magic. You need to 
+create a struct that has a next() methods. E.g. `for x in MyIterator{ data: my_data }`
+
