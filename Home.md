@@ -84,6 +84,9 @@ V-lang has an `assert` statement, but unfortunately it does not support an optio
 
 `assert` also does not support multiple return values, e.g. `assert 1, 2 == 1, 2
 
+`assert` is probably not ready yet, e.g. `src := "abced"; assert byte(30) == src[0]` does not work. Assert will report
+the right value as "*unknown value*". Whereas if you do `src := "abced"; x := src[0]; assert byte(30) == x` it will do.
+
 ### test fails but no output
 I had a function that was causing a divide-by-zero runtime error. I first didn't know because even though 
 the result said that a test failed, no output was printed as it usually happens when a test fails. I was confused
