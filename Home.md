@@ -130,3 +130,6 @@ only. E.g. struct `string` has no field for tracking the position in the iterato
 Somehow magically some iterator struct for string must be instantiated. In user created there is no such magic. You need to 
 create a struct that has a next() methods. E.g. `for x in MyIterator{ data: my_data }`
 
+### Catch panic in test code
+div-by-zero, invalid-array-index, etc. cause a panic and do not return an error. Unfortunately it is not possible to test that, 
+as panics can not be caught, not even in test code. I understand some sort of recover is planned, but currently not available.
