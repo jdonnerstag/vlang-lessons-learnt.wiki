@@ -132,7 +132,22 @@ Unfortunatly V doesn't seem to have conventions for implementing certain syntact
 only. E.g. struct `string` has no field for tracking the position in the iterator, but string does work in `for s in "abc" {}`. 
 Somehow magically some iterator struct for string must be instantiated. In user created structs there is no such magic. You need to 
 create a struct that has a next() methods. E.g. `for x in MyIterator{ data: my_data }`. A convention could be that an `iter()` function
-gets invoked. so that `for x in my_data` is translated into something `it := my_data.iter(); for x := it.next()`
+gets invoked. so that `for line in file` gets translated into:
+
+```
+mut iter := file.iter()
+for {
+    if line := iter.next() {
+        ... 
+    } else {
+	break  // End of iterator
+    }
+}
+```
+
+Similarly for `for i, line in file` 
+
+
 
 ### Catch panic in test code
 div-by-zero, invalid-array-index, etc. cause a panic and do not return an error. Unfortunately it is not possible to test that, 
