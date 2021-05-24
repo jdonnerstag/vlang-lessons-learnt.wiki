@@ -137,3 +137,6 @@ gets invoked. so that `for x in my_data` is translated into something `it := my_
 ### Catch panic in test code
 div-by-zero, invalid-array-index, etc. cause a panic and do not return an error. Unfortunately it is not possible to test that, 
 as panics can not be caught, not even in test code. I understand some sort of recover is planned, but currently not available.
+
+### yield like Julia
+I like Julia's yield better then python's. Julia yield is just syntactic sugar, and allows to very easily implement iterators.
