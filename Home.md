@@ -128,10 +128,11 @@ system defaults.
 
 ### range, at, iterator conventions
 Unfortunatly V doesn't seem to have conventions for implementing certain syntactic sugar, e.g.
-`ar[a .. b] => ar.range(a, b)`, or `ar[i] => ar.at(i)`. V seems to have a next() convention for iterators, but it's kind of half 
+`ar[a .. b] to ar.range(a, b)`, or `ar[i] to ar.at(i)`. V seems to have a next() convention for iterators, but it's kind of half 
 only. E.g. struct `string` has no field for tracking the position in the iterator, but string does work in `for s in "abc" {}`. 
-Somehow magically some iterator struct for string must be instantiated. In user created there is no such magic. You need to 
-create a struct that has a next() methods. E.g. `for x in MyIterator{ data: my_data }`
+Somehow magically some iterator struct for string must be instantiated. In user created structs there is no such magic. You need to 
+create a struct that has a next() methods. E.g. `for x in MyIterator{ data: my_data }`. A convention could be that an `iter()` function
+gets invoked. so that `for x in my_data` is translated into something `it := my_data.iter(); for x := it.next()`
 
 ### Catch panic in test code
 div-by-zero, invalid-array-index, etc. cause a panic and do not return an error. Unfortunately it is not possible to test that, 
