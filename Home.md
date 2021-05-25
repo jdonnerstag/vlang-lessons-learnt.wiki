@@ -147,11 +147,23 @@ for {
 
 Similarly for `for i, line in file` 
 
+Or like below, which I think makes it even easier create iterators. But it requires
+an `iterator` attribute and `yield` keyword. Again the compiler would simply replace 
+`for line file.line_iter()` pretty much with the iterator function body. An advantage,
+compared to python, would be that exceptions are not silently swollowed, and the overhead
+is virtually zero.
 
+```
+[iterator]
+pub fn (file FWFile) line_iter() ?string {
+    for i in 0 .. file.records {
+        line := file.line(i)?
+        yield line
+    }
+}
+``` 
 
 ### Catch panic in test code
 div-by-zero, invalid-array-index, etc. cause a panic and do not return an error. Unfortunately it is not possible to test that, 
 as panics can not be caught, not even in test code. I understand some sort of recover is planned, but currently not available.
 
-### yield like Julia
-I like Julia's yield better then python's. Julia yield is just syntactic sugar, and allows to very easily implement iterators.
