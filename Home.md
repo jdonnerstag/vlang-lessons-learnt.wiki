@@ -129,10 +129,12 @@ system defaults.
 
 ### range, at, iterator conventions
 Unfortunatly V doesn't seem to have conventions for implementing certain syntactic sugar, e.g.
-`ar[a .. b] to ar.range(a, b)`, or `ar[i] to ar.at(i)`. V seems to have a next() convention for iterators, but it's kind of half 
-only. E.g. struct `string` has no field for tracking the position in the iterator, but string does work in `for s in "abc" {}`. 
-Somehow magically some iterator struct for string must be instantiated. In user created structs there is no such magic. You need to 
-create a struct that has a next() methods. E.g. `for x in MyIterator{ data: my_data }`. A convention could be that an `iter()` function
+`ar[a .. b] to ar.range(a, b)`, or `ar[i] to ar.at(i)` or `ar << x to `ar.add(x)`. 
+
+V seems to have a next() convention for iterators, but it's kind of half only. E.g. struct `string` has no field for 
+tracking the position in the iterator, but string does work in `for s in "abc" {}`. Somehow magically some iterator 
+struct for string must be instantiated. In user created structs there is no such magic. You need to create a struct 
+that has a next() method. E.g. `for x in MyIterator{ data: my_data }`. A convention could be that an `iter()` function
 gets invoked. so that `for line in file` gets translated into:
 
 ```
@@ -168,3 +170,18 @@ pub fn (file FWFile) line_iter() ?string {
 div-by-zero, invalid-array-index, etc. cause a panic and do not return an error. Unfortunately it is not possible to test that, 
 as panics can not be caught, not even in test code. I understand some sort of recover is planned, but currently not available.
 
+### Smart-cast and arrays
+`if obj is []int { eprintln(obj.len) }` is not working. It'll complain that `obj` has no `len` function. 
+
+I encountered this issue when trying to define some like:
+```
+type YamlValue = map[string]YamlValue | []YamlValue | string
+```
+
+I was positively surprised that V allows to use the type (recursively) within its own definition. But because of the smart-cast
+issue I had to create structs for the map and the list like 
+```
+struct YamlListValue { ar []YamlValue }
+struct YamlMapVakue { obj map[string]YamlValue }
+type YamlValue = YamlMapValue | YamlListValue | string
+```
