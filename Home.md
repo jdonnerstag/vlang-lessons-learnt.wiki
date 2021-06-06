@@ -185,3 +185,8 @@ struct YamlListValue { ar []YamlValue }
 struct YamlMapVakue { obj map[string]YamlValue }
 type YamlValue = YamlMapValue | YamlListValue | string
 ```
+
+### upper_case for structs but snake_case for functions, and no constructor
+Let's assume `struct MyStruct {..}` then, in the absence of constructors, you may be tempted to use 
+`fn new_MyStruct() MyStruct {..}` as a convention. Unfortunately that doesn't work with V. V is strict with upper-case
+in struct names and lower-case in function names :(
