@@ -229,3 +229,8 @@ fn test_pass_array() {
 }
 ```
 Looking at the C code then a ptr to array is provided, but the code produced for ar.last() assumes it is an array (not a ptr). It looks like the C-code generated for ar.last() is wrong.
+
+### Macros / Compile time code generation
+I like Julia's and NIM's metaprogramming capabilities and ways of doing it, which is safe, compared to C macros. It allows to generate V-code at compile time. This is useful e.g. for regular expression compilation (or [Rosie](https://rosie-lang.org/) ), file reader (e.g. JSON, YAML, etc.) to generate the necessary structs. 
+
+V uses attributes to support mapping of json data, but as of today, it is built-in and not extensible in any form.
