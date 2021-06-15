@@ -190,3 +190,42 @@ type YamlValue = YamlMapValue | YamlListValue | string
 Let's assume `struct MyStruct {..}` then, in the absence of constructors, you may be tempted to use 
 `fn new_MyStruct() MyStruct {..}` as a convention. Unfortunately that doesn't work with V. V is strict with upper-case
 in struct names and lower-case in function names :(
+
+### pub mut ...
+A typical struct looks like 
+```
+struct MyData {
+    this_is_private int
+pub: 
+    this_is_public_immutable int
+pub mut:
+    this_is_public_mutable int
+mut:
+    this_is_private_mutable int
+}
+```
+Observations are:
+- it is not possible to use any of ´put` access mutators multiple times. This forces the dev to put the variable into groups.
+- There is no `private`. It always must come first
+
+I'm undecided whether I like this or not. Usually I group my vars by purpose, which makes the source code more readable. But may be that is an old C++/Java experience, where structs or classes tend to be large. In V, the struct definition is usually not that long.
+
+I'm more concerned with data placement, when the exact offset, length and padding is relevant for reading and writing binary data structures. Placement is not supported right now anyways, but don't see how it could.
+
+### Array traps 
+
+To safe me writing, I occassionaly want a reference to an array stored in a struct. The trap is that 'mut ar := mystruct.myarray' creates a copy. I wish V would raise a warning, as this is usually not what you want. Raising that question on the help channel, the answer was "don't do it" (create a reference). Well, I thought, they certainly have more experience then me, and I created a function that receives a mutable array like `fn my_fn(mut ar []int)`. Fine, problem solved, I thought. Strangely the function did not compile. In short 
+```
+struct MyData1 { pub mut: ar []int }
+fn pass_array_mut(mut ar[]int) int {
+    if ar > 0 && ar.last() == 99 { return 99 }
+    return 0
+}
+
+fn test_pass_array() {
+    mut m := MyData1{}
+    m.ar << 99
+    assert pass_array_mut(mut m.ar) == 99
+}
+```
+Looking at the C code then a ptr to array is provided, but the code produced for ar.last() assumes it is an array (not a ptr). It looks like the C-code generated for ar.last() is wrong.
