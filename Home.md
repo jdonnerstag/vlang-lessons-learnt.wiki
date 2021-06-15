@@ -230,6 +230,11 @@ fn test_pass_array() {
 ```
 Looking at the C code then a ptr to array is provided, but the code produced for ar.last() assumes it is an array (not a ptr). It looks like the C-code generated for ar.last() is wrong.
 
+### Sumtype cotcha
+
+Imagine some code like: `if rtn is YamlListValue { rtn = rtn.ar[p] }` and a compiler error message like "The error message may be field 'ar' does not exist or have the same type in all sumtype variants". The error message is correct, not all sumtype variants have an 'ar' field. But that is why I'm using smart cast in the first place. The solution is simple, but the error message is giving no hint in that direction: `if mut rtn is YamlListValue { rtn = rtn.ar[p] }`. Just add `mut` to the if-statement. My suggestion to the V-team: improve the error message.
+
+
 ### Macros / Compile time code generation
 I like Julia's and NIM's metaprogramming capabilities and ways of doing it, which is safe, compared to C macros. It allows to generate V-code at compile time. This is useful e.g. for regular expression compilation (or [Rosie](https://rosie-lang.org/) ), file reader (e.g. JSON, YAML, etc.) to generate the necessary structs. 
 
