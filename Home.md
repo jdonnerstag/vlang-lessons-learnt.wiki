@@ -10,6 +10,8 @@ raising issues with the core developers. Mostly to avoid asking for stupid thing
 * `"\x00"`, the `"\x<hex>"` notation is not supported
 * `"\u<uuuu>"` for unicodes is also not supported
 
+I think V is a bit confused about C-style `\0` terminated strings and V-strings (len attribute). I fully understand that V's core needs to interact a lot with C-libs and C-interoperability should be easy for core and lib-developers. But should users care? Either V-string are C-style and `\0` terminates a string, then we need a []byte that does not. Or the len attribute is used and `\0` has no special meaning. By means special functions, e.g. from_cstring(), to_cstring() it might be handled. A CString struct probably required a lot of copy & paste, since V has no String-interface which would allow multiple different implementations.
+
 ### Test that a method throws an error
 * `if _ := fn_that_may_throw_an_error { assert false }`
 * Within the if / else block, the error message is available
