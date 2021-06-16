@@ -214,7 +214,9 @@ I'm more concerned with data placement, when the exact offset, length and paddin
 
 ### Array traps 
 
-To safe me writing, I occassionaly want a reference to an array stored in a struct. The trap is that 'mut ar := mystruct.myarray' creates a copy. I wish V would raise a warning, as this is usually not what you want. Raising that question on the help channel, the answer was "don't do it" (create a reference). Well, I thought, they certainly have more experience then me, and I created a function that receives a mutable array like `fn my_fn(mut ar []int)`. Fine, problem solved, I thought. Strangely the function did not compile. In short 
+To safe me writing, I occassionaly want a reference to an array stored in a struct. The trap is that 'mut ar := mystruct.myarray' creates a copy. I wish V would raise a warning, as this is usually not what you want. V's map seem to have `move()` and `copy()` functions, which I think is a good idea as it makes the intend obvious.
+
+Raising that question on the help channel, the answer was "don't do it" (create a reference). Well, I thought, they certainly have more experience then me, and I created a function that receives a mutable array like `fn my_fn(mut ar []int)`. Fine, problem solved, I thought. Strangely the function did not compile. In short 
 ```
 struct MyData1 { pub mut: ar []int }
 fn pass_array_mut(mut ar[]int) int {
@@ -228,14 +230,18 @@ fn test_pass_array() {
     assert pass_array_mut(mut m.ar) == 99
 }
 ```
-Looking at the C code then a ptr to array is provided, but the code produced for ar.last() assumes it is an array (not a ptr). It looks like the C-code generated for ar.last() is wrong.
+Looking at the C code then a ptr to array is provided, but the code produced for ar.last() assumes it is an array (not a ptr). It looks like the C-code generated for ar.last() (or any array function?) is wrong.
 
 ### Sumtype cotcha
 
 Imagine some code like: `if rtn is YamlListValue { rtn = rtn.ar[p] }` and a compiler error message like "The error message may be field 'ar' does not exist or have the same type in all sumtype variants". The error message is correct, not all sumtype variants have an 'ar' field. But that is why I'm using smart cast in the first place. The solution is simple, but the error message is giving no hint in that direction: `if mut rtn is YamlListValue { rtn = rtn.ar[p] }`. Just add `mut` to the if-statement. My suggestion to the V-team: improve the error message.
 
 
-### Macros / Compile time code generation
-I like Julia's and NIM's metaprogramming capabilities and ways of doing it, which is safe, compared to C macros. It allows to generate V-code at compile time. This is useful e.g. for regular expression compilation (or [Rosie](https://rosie-lang.org/) ), file reader (e.g. JSON, YAML, etc.) to generate the necessary structs. 
+### Macros / Compile time code generation / extendable built process
+I like Julia's and NIM's metaprogramming capabilities and ways of doing it, which is safe, compared to C macros. It allows to generate V-code at compile time. This is useful e.g. for 
+- regular expression compilation at compile time. Many REs are not that complicated and very efficient code could be generated
+- [Rosie](https://rosie-lang.org/) is more advanced pattern matching library. The rosie files must be compiled, like source code. V's build process is not extendable. You can not trigger a pre-build step, like with a build tool.
+- File reader (e.g. JSON, YAML, etc.) would benefit from auto-generating V-code matching the file structure
+- Similarly ORM components. V's build-in ORM is nice for scripts and very simple apps. I wish it would be possible to generate V-code that matches the underlying database structure. Whether it reads the DB's metadata or uses some other sort of config is not important.
 
 V uses attributes to support mapping of json data, but as of today, it is built-in and not extensible in any form.
