@@ -247,3 +247,19 @@ I like Julia's and NIM's metaprogramming capabilities and ways of doing it, whic
 - Similarly ORM components. V's build-in ORM is nice for scripts and very simple apps. I wish it would be possible to generate V-code that matches the underlying database structure. Whether it reads the DB's metadata or uses some other sort of config is not important.
 
 V uses attributes to support mapping of json data, but as of today, it is built-in and not extensible in any form.
+
+### String literals
+I like how some other languages have `f".."` or `r".."` or .. and that it simply is syntactic should for some function, e.g. `f_str(..)`, `r_str(..)`
+
+### Array []! and []!!
+Occassionaly I read about []! and  []!!, which is not documented anywhere. I think it has something todo with where the array gets allocated: static, stack, heap, but that is only a guess
+
+### Types and attached methods
+Consider:
+```
+type YamlTokenValueType = string | i64 | f64 | bool
+
+fn (obj YamlTokenValueType) str() string { return "xxx" }
+```
+
+A bit surprisingly for me, this seems to be working. Which is a pleasant surprise. But I don't think it is documented, hence I'm not sure it is planned or by accident.
