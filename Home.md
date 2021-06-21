@@ -276,7 +276,7 @@ A bit surprisingly for me, this seems to be working. Which is a pleasant surpris
 
 This is copy and paste from the help channel, so that I don't forget about it.
 
-You can do: `./v -profile x.txt run examples/path_tracing.v`. After your program finishes, open the `x.txt` in a text editor, it will have something like this in it:
+You can do: `./v -profile x.txt run examples/path_tracing.v`. Please note that -profile does currently not work with *_test.v files!! After your program finishes, open the `x.txt` in a text editor, it will have something like this in it:
 
          64403         15.769ms            245ns strings__new_builder 
              2          0.001ms            452ns strings__Builder_write_ptr 
