@@ -220,6 +220,8 @@ I'm undecided whether I like this or not. Usually I group my vars by purpose, wh
 
 I'm more concerned with data placement, when the exact offset, length and padding is relevant for reading and writing binary data structures. Placement is not supported right now anyways, but don't see how it could.
 
+Struct field which are private mutable and public immutable (read-only)? imho, enough adding [pub-read-only] attribute...
+
 ### Array traps 
 
 To safe me writing, I occassionaly want a reference to an array stored in a struct. The trap is that 'mut ar := mystruct.myarray' creates a copy. I wish V would raise a warning, as this is usually not what you want. V's map seem to have `move()` and `copy()` functions, which I think is a good idea as it makes the intend obvious.
