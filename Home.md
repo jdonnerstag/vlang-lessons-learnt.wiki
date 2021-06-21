@@ -272,6 +272,37 @@ fn (obj YamlTokenValueType) str() string { return "xxx" }
 
 A bit surprisingly for me, this seems to be working. Which is a pleasant surprise. But I don't think it is documented, hence I'm not sure it is planned or by accident.
 
+### Benchmarking
+
+This is copy and paste from the help channel, so that I don't forget about it.
+
+You can do: `./v -profile x.txt run examples/path_tracing.v`. After your program finishes, open the `x.txt` in a text editor, it will have something like this in it:
+
+         64403         15.769ms            245ns strings__new_builder 
+             2          0.001ms            452ns strings__Builder_write_ptr 
+            22          0.008ms            359ns strings__Builder_write_b 
+        385209        152.446ms            396ns strings__Builder_write_string 
+         64403         34.304ms            533ns strings__Builder_str 
+         64403          8.111ms            126ns strings__Builder_free 
+
+The first column is the number of invocations of each function, the second is the cumulative time spent in each function, the 3rd is the average time (2nd / 1st), and the 4th is the C name of the function. Another way (which is linux specific afaik) is to use `valgrind`
+1) compile your program: ./v -cc gcc-10 -g -keepc examples/path_tracing.v
+2) run it under valgrind: valgrind --tool=callgrind ./examples/path_tracing
+3) that will produce a callgrind.out.PID file
+4) run kcachegrind callgrind.out.PID
+
+`kcachegrind` offers a very nice interactive way to visualise the data - you can sort by various metrics, focus on specific functions etc
+so if you use linux, I highly recommend it.
+
+`Heaptrack` is also a nice tool, if you are looking to optimise memory usage
+1) compile your program (same as before)
+2) heaptrack ./examples/path_tracing
+3) that will produce a heaptrack.path_tracing.PID.zst file
+4) visualise it with heaptrack --analyze heaptrack.path_tracing.PID.zst
+
+afaik, it is also a linux only tool
+
+
 ### Compiler maturity
 As of writing this entry, I'm using 'V 0.2.2 5452ba4', which is the latest. So far I'm mostly ok with V, but I would rate the compiler maturity currenty 'alpha'. Be prepared for unexpected compiler crashes, generated C-code that doesn't compile, workarounds because of bugs, edge cases not working, thin or incomplete documentation, inconsistencies, etc.. I guess the V core team is realizing that it takes more time then expected. Originally they planned to be production ready around Christmas 2019. This all sounds more negativ than it is. The community is usually supportive, and V users are currently probably mostly people that like coding and fully aware of the status of V-lang.
 
