@@ -55,11 +55,11 @@ fn my_test() ? {
 ```
 
 ### Libraries and modules
-V supports modules and for an application it seems to recommended to put them into a `./modules` subdirectory. For a re-useable module, that you may want to use in multiple application, may be not the best place to put it.
+V supports modules and for an application it seems to recommended to put them into a `./modules` subdirectory of the application. For a re-useable module, that you may want to use in multiple application, may be not the best place to put it.
 
-V also has vpm, a package manager, and you can register / upload your module their, which, however makes it public, which may want or may be not if it is meant to be private. When downloading a module via vpm, it gets cached in ~<user>/.vmodules.  Vpm seems to have no option to register a module only locally, without uploading.
+V also has vpm, a package manager, and you can register / upload your module their, which, however makes it public, which you may want or may be not, if it is meant to be private. When downloading a module via vpm, it gets cached in ~<user>/.vmodules.  Vpm seems to have no option to register a module only locally, without uploading.
 
-The `v.mod` file has a `dependencies` field, which can be filled with the names of the dependent modules. Directories are not supported.
+The `v.mod` file has a `dependencies` field, which can be filled with the names of the dependent modules. Directories however are not supported.
 
 This offers the following option
 * Use git sub-projects for every module to allow that each module has it's own git-repo. Not my favorite
@@ -67,11 +67,17 @@ This offers the following option
 * Create a soft-link in ~<user>/.modules to point to the directory where your module resides. 
 * Create a soft-link in your ./modules directory to point to the directory where your module resides. 
 
-The latter is what I'm currently using, as it makes obvious which modules the apps needs.
+Either of the last two options, is what I'm currently using.
 
 v.mod: I haven't tested what will happen if you create a soft-link in <home>.vmodules and then do an `vpm upgrade`.
 
 Win10 now supports soft-links as well: e.g. mklink /d $HOMEPATH/.vmodules/mmap $MY_VLIBS\modules\mmap
+
+Also looking at the modules already registered in VPM you see that all modules have their source code in the main directory. After some weeks of developing the mmap and yaml modules, I don't like that very much. I prefer to have source code in some 'src' directory. In the root folder they are mixed for all sort of other files (v.mod, readme.md, .gitignore, and so on).
+
+I'm also yet undecided whether I like source code and test files (and test data) in the same directory. My tendency is more to have it separate. I haven't checked, but what happens to test data when building the .exe file? E.g. in case of the YAML module, I have plenty test data files located in a subdirectory? Unfortunately the docs is not really clear on this.
+
+What I also don't like is that you can have only one executable per directory. You need a 'main' module, and all *.v files in the same directory are considered part of the module. You must use a directory per executable strategy. Which also generates the executable in the that directory. I would prefer to generate them in the ./bin folder. The only way to achieve this right now: create your own little post-compiler script that copy the files. I think I mentioning it elsewhere already, but V has not real build-system with pre- and post-processors etc.. It basically is just the compiler.
 
 ### Array slicing
 I like the python approach to use `ar[..10]` or `ar[-10 ..]`, and when using a range to automatically make sure that 
@@ -263,3 +269,8 @@ fn (obj YamlTokenValueType) str() string { return "xxx" }
 ```
 
 A bit surprisingly for me, this seems to be working. Which is a pleasant surprise. But I don't think it is documented, hence I'm not sure it is planned or by accident.
+
+### Compiler maturity
+As of writing this entry, I'm using 'V 0.2.2 5452ba4', which is the latest. So far I'm mostly ok with V, but I would rate the compiler maturity currenty 'alpha'. Be prepared for unexpected compiler crashes, generated C-code that doesn't compile, workarounds because of bugs, edge cases not working, thin or incomplete documentation, inconsistencies, etc.. I guess the V core team is realizing that it takes more time then expected. Originally they planned to be production ready around Christmas 2019. This all sounds more negativ than it is. The community is usually supportive, and V users are currently probably mostly people that like coding and fully aware of the status of V-lang.
+
+On this topic: upgrade V doesn't work on Win10. Neither 'v up' nor 'make'. I always have to delete the V folder and re-install from scratch.
