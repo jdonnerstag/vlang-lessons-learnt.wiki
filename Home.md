@@ -274,6 +274,8 @@ A bit surprisingly for me, this seems to be working. Which is a pleasant surpris
 
 ### Benchmarking
 
+Also see (here)[https://github.com/vlang/v/blob/master/doc/docs.md#profiling]
+
 This is copy and paste from the help channel, so that I don't forget about it.
 
 You can do: `./v -profile x.txt run examples/path_tracing.v`. Please note that -profile does currently not work with *_test.v files!! After your program finishes, open the `x.txt` in a text editor, it will have something like this in it:
