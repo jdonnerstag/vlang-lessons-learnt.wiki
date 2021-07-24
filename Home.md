@@ -26,8 +26,8 @@ if res = my_fn_that_raises_an_error() {
 }
 ```
 
-### Inconsistent return error("..") behavior in if-expressions
-* 'return' usually means "return from a function", but in an if-expression it is not allowed
+### Inconsistent return error("..") behavior in 'if' and 'match'-expressions
+* 'return' usually means "return from a function", but in an 'if' and 'match'-expression it is not allowed
 ``` 
 fn my_test() ? { 
     a := if x == 1 {
