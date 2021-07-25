@@ -272,6 +272,15 @@ fn (obj YamlTokenValueType) str() string { return "xxx" }
 
 A bit surprisingly for me, this seems to be working. Which is a pleasant surprise. But I don't think it is documented, hence I'm not sure it is planned or by accident.
 
+### str()
+
+See (here)[https://github.com/vlang/v/issues/10898) for additional details.
+
+.. while you defined str() methods on the sumtype variants, you never defined a custom str() method on the sumtype itself. By default sumtypes (and interfaces, type aliases, etc.) are always printed as a cast, so the behavior you're seeing is working as intended.
+
+If you do not want the sumtype to be printed as a cast for whatever reason, you need to define a custom str() method on the sumtype itself. 
+
+
 ### Benchmarking
 
 Also see (here)[https://github.com/vlang/v/blob/master/doc/docs.md#profiling]
