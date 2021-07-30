@@ -280,6 +280,9 @@ See (here)[https://github.com/vlang/v/issues/10898) for additional details.
 
 If you do not want the sumtype to be printed as a cast for whatever reason, you need to define a custom str() method on the sumtype itself. 
 
+### typeof(obj) vs obj.type_name()
+
+IMHO Vlang is not consistent here. type_name() only consists for sumtype (may be also interfaces, I don't know). But simple struct don't. For structs you shall use typeof(obj).name, and obj.type_name() raises a compiler error.
 
 ### Benchmarking
 
