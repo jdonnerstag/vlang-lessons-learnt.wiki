@@ -321,3 +321,11 @@ afaik, it is also a linux only tool
 As of writing this entry, I'm using 'V 0.2.2 5452ba4', which is the latest. So far I'm mostly ok with V, but I would rate the compiler maturity currenty 'alpha'. Be prepared for unexpected compiler crashes, generated C-code that doesn't compile, workarounds because of bugs, edge cases not working, thin or incomplete documentation, inconsistencies, etc.. I guess the V core team is realizing that it takes more time then expected. Originally they planned to be production ready around Christmas 2019. This all sounds more negativ than it is. The community is usually supportive, and V users are currently probably mostly people that like coding and fully aware of the status of V-lang.
 
 On this topic: upgrade V doesn't work on Win10. Neither 'v up' nor 'make'. I always have to delete the V folder and re-install from scratch.
+
+### I had it ones that not all return paths are checked
+
+Argh. I didn't create a test case for the V-devs. Really my fault, which why this is last. I had it ones that the program compiled find and run in a panic. It remember it was in a function returning a struct or an error. The program paniced, when I tried to access the struct return. After a while I figured that the function producing the return value, did not return anything in a very specific situation. It took me some time, for then I figured that the function which had several if-then-else statement, did not return anything (no value and no error) in one specific case. Ups. I fixed it and it worked (and I forgot about it :( ). The point is: the compiler didn't complain. 
+
+### Structs and uninitialized references
+
+When you create a struct with a ref variable, e.g. `struct Ax { b &Bref }` then the compiler complains upon initialising an `Ax` if you don't provide a reference. That is very good. Now consider `struct MyStruct { a Ax }`. When you do `m := MyStruct{}`, implicitely an 'Ax{}' is created, and in this situation the compiler does not complain. Instead a NULL reference is created :( , and will have an unpleasant surprise (panic) later on,
