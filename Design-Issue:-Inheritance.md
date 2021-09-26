@@ -34,4 +34,11 @@ In my real current V-code I copy & paste the default implementation, and then ma
 
 I understand V is not object oriented and probably never will be. I'm fine with that. Instead V has Sum-types and interfaces. But I yet have to find a design pattern for this problem in V.
 
+# Answers
+
+Q: "Such a design is an OOP antipattern, and the problem with it, is that it leads to a fragile base class, that with time becomes more and more complex, and difficult to change/(and where you have to read to understand, what your inherited behaviour is, you have to look and jump around at both your specialisations, and your base class source), since the calls are intertwined - both your specialisation calls the base behaviour, and your specialisations are called by the base in ways that you do not control.
+Instead of it (inheritance), try to use composition.
+If you have a common interface, that can be implemented by multiple types, use an interface that declares the common stuff explicitly, and split the common functionality into functions that accept this interface, or add it as interface methods"
+
+May be my example source code is too simple. I can see composition being used to modify text as in the example above. But I still struggle to apply composition to my real code. 
 
