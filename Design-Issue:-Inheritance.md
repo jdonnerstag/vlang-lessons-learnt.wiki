@@ -42,3 +42,10 @@ If you have a common interface, that can be implemented by multiple types, use a
 
 May be my example source code is too simple. I can see composition being used to modify text as in the example above. But I still struggle to apply composition to my real code. 
 
+# Implementation
+
+I followed the "componentize" approach and created 4 x (standalone) "components". Each component has an interface which defines 1 or 2 functions. Every interface has an associated default implementation (struct and functions). One of the "components" is a bit like a wrapper, stitching the other components together. This way I can have a specialised implementation for it as well.
+
+Every specialisation consist of a struct, a function complying to the (wrapper) component interface (entry point), and functions implementing the specialisations needed (complying to the respective component interface). The entry point implementation instantiates a default wrapper component and initializes it with the (specialisation) components needed. Finally the wrapper components (interface) function gets invoked.
+
+The whole approach works and it meets the requirements I outlined above. But it is definitely more lines of source code, interfaces and structs, and because of that, not especially easy readable. 
