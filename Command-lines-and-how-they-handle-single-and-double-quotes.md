@@ -14,3 +14,5 @@ PS handles single and double quote slightly different, and especially escaping i
 - https://stackoverflow.com/questions/6714165/powershell-stripping-double-quotes-from-command-line-arguments
 
 In summary, depending on CMD, PS or bash, the command line and escapes are different.
+
+I'm using VS-Code and usually CMD as my terminal, and what works for me (Win10): `"a" ~ "b"` => `rosie grep "\"a\" ~ \"b\""`
