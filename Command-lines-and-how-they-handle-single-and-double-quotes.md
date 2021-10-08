@@ -16,3 +16,7 @@ PS handles single and double quote slightly different, and especially escaping i
 In summary, depending on CMD, PS or bash, the command line and escapes are different.
 
 I'm using VS-Code and usually CMD as my terminal, and what works for me (Win10): `"a" ~ "b"` => `rosie grep "\"a\" ~ \"b\""`
+
+# V compiler tweak to it
+
+Consider you are developing an application and want to run it with the suggestions from above, e.g. `CMD: v run . "\"mydata\""`. Then you'll realize that it doesn't work (not with the latest version at the time of writing). The reason being that two shell invocations happen behind the scene. One for  V itself and one for your application. With that knowledge in mind, a work-around looks like `CMD: v run . "\\\"mydata\\\""`
