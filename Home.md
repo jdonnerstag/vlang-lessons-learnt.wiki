@@ -340,3 +340,16 @@ In Java I would design an abstract base class, which implements the logic for th
 I know that V-lang has no inheritance, so that very design pattern cannot be applied. But what would be a V-lang compliant design pattern, that delivers source code which has equally good attributes. 
 
 My current V-lang approach uses separate structs per rosie pattern. Attached methods implement the business logic to generate the byte code. The caveat are: it involves copy & paste, and every change to the generic code portions must be carefully copied to all other structs.
+
+# Little syntax improvements
+
+I don't want to be picky or nasty, but I thought I write down just in case ...
+
+I think below is a good example where V's syntax could be a bit improved. 
+```
+   mut ar := rosie.libpath.clone()
+   ar << os.join_path(home, "rpl")
+   return ar
+```
+
+I personally like `[..libpath, "whatever"],` but `libpath.clone().add("whatever")` would also be ok. The latter actually fails, because V has issue to detect or make the clone() result mutable, so that another value can be added.
