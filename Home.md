@@ -353,3 +353,13 @@ I think below is a good example where V's syntax could be a bit improved.
 ```
 
 I personally like `[..libpath, "whatever"],` but `libpath.clone().add("whatever")` would also be ok. The latter actually fails, because V has issue to detect or make the clone() result mutable, so that another value can be added.
+
+# Trailing struct literals
+
+I can't say I especially like the tweak to use structs for named function parameters. Yes, for me it is a tweak. I would prefer the V-lang syntax spec to be improved to natively support named parameter. 
+
+That it's more of a tweak then a feature is also evident by the `[params]` (compiler) attribute required to allow for empty parameter lists. 
+
+> NB: the [params] tag is used to tell V, that the trailing struct parameter can be omitted entirely, so that you can write button := new_button(). Without it, you have to specify at least one of the field names, even if it has its default value, otherwise the compiler will produce this error message, when you call the function with no parameters: error: expected 1 arguments, but got 0.
+
+
