@@ -366,5 +366,17 @@ That it's more of a tweak then a feature is also evident by the `[params]` (comp
 
 Maps have fairly recently been added to V-lang. Unfortunately V's assert statement does not yet support it. E.g. `assert mymap["abc"] == 123` will print `*unknown value*` for the left part if the assertation does not match. But that is not my main point. My main point is that V-lang has no *generic* means to extend how values are printed. Some interface that structs might implement and which features such as asserts (and possibly others) are leveraging. May be `str()` which is already used for string interpolation (formatting).
 
+# Build system
+
+It is nice and easy to build or run a single executable or shared library, but V has nothing to help with release management. E.g. my little vrosie project has:
+- A cli executable
+- A shared lib (*.so or *.dll)
+- A python module is on my todo list, which might end up in a pyvrosie.so file or something
+- May be I want to create an rpm package and publish it
+- Create the documentation (may be in different formats: html, man pages, ...)
+- Run absolutely all tests to make sure everything is working fine
+- A build.v file, which builds, tests and installs all the components whenever a binary package is not available
+- Properly tags the revision in git
+
 
 
