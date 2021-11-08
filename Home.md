@@ -378,5 +378,14 @@ It is nice and easy to build or run a single executable or shared library, but V
 - A build.v file, which builds, tests and installs all the components whenever a binary package is not available
 - Properly tags the revision in git
 
+# Iterators: next() is cloning the object and not allowing access to the iter object 
 
+See https://github.com/vlang/v/issues/12411 for more details. In summary, you cannot do 
+```
+mut iter := data.my_filter()
+for x in iter {
+    eprintln("x: $x => $iter.pos")   // (1)
+}
+```
 
+V will make a copy of `iter` and update the copy. Currently my only solution is: manually craft the loop yourself
