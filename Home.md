@@ -341,7 +341,7 @@ I know that V-lang has no inheritance, so that very design pattern cannot be app
 
 My current V-lang approach uses separate structs per rosie pattern. Attached methods implement the business logic to generate the byte code. The caveat are: it involves copy & paste, and every change to the generic code portions must be carefully copied to all other structs.
 
-# Little syntax improvements
+### Little syntax improvements
 
 I don't want to be picky or nasty, but I thought I write down just in case ...
 
@@ -354,7 +354,7 @@ I think below is a good example where V's syntax could be a bit improved.
 
 I personally like `[..libpath, "whatever"],` but `libpath.clone().add("whatever")` would also be ok. The latter actually fails, because V has issue to detect or make the clone() result mutable, so that another value can be added.
 
-# Trailing struct literals
+### Trailing struct literals
 
 I can't say I especially like the tweak to use structs for named function parameters. Yes, for me it is a tweak. I would prefer the V-lang syntax spec to be improved to natively support named parameter. 
 
@@ -362,11 +362,11 @@ That it's more of a tweak then a feature is also evident by the `[params]` (comp
 
 > NB: the [params] tag is used to tell V, that the trailing struct parameter can be omitted entirely, so that you can write button := new_button(). Without it, you have to specify at least one of the field names, even if it has its default value, otherwise the compiler will produce this error message, when you call the function with no parameters: error: expected 1 arguments, but got 0.
 
-# Assert statements
+### Assert statements
 
 Maps have fairly recently been added to V-lang. Unfortunately V's assert statement does not yet support it. E.g. `assert mymap["abc"] == 123` will print `*unknown value*` for the left part if the assertation does not match. But that is not my main point. My main point is that V-lang has no *generic* means to extend how values are printed. Some interface that structs might implement and which features such as asserts (and possibly others) are leveraging. May be `str()` which is already used for string interpolation (formatting).
 
-# Build system
+### Build system
 
 It is nice and easy to build or run a single executable or shared library, but V has nothing to help with release management. E.g. my little vrosie project has:
 - A cli executable
@@ -378,7 +378,7 @@ It is nice and easy to build or run a single executable or shared library, but V
 - A build.v file, which builds, tests and installs all the components whenever a binary package is not available
 - Properly tags the revision in git
 
-# Iterators: next() is cloning the object and not allowing access to the iter object 
+### Iterators: next() is cloning the object and not allowing access to the iter object 
 
 See https://github.com/vlang/v/issues/12411 for more details. In summary, you cannot do 
 ```
@@ -389,3 +389,14 @@ for x in iter {
 ```
 
 V will make a copy of `iter` and update the copy. Currently my only solution is: manually craft the loop yourself
+
+### Slight inconsitency use of `?`
+
+IMHO V-lang is a little inconsistent regarding the use of `?` for calling functions that return an optional. What do I mean with that:
+
+1. `x := my_function()?`  => the function returns an optional. If the return value is an error, then return from the current function and pass it on to the parent function. `?` means "pass the error on"
+1. `x := my_function() or {..}`  => The error will be handled by the 'or' block. No `?`
+1. `if x := my_function() {..}`  => If an error, then continue with the 'else' block. No `?`
+1. `return my_function()`  => Whatever my_function returns, pass it on the parent. No `?`
+
+A simple explanation could be: whenever the optional gets handled within the function, than no `?`. If the optional should be passed on to the parent, then use `?`. The only one that doesn't fit is `return`. IMHO `?` should be required in the return context.
