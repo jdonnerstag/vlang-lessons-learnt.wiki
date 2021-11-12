@@ -103,6 +103,11 @@ until I found the `-stats` option (e.g. `v -stats test .`) which prints a lot mo
 printed the stack trace with the divide-by-zero error. => remember the `-stats` option when `v test .` fails but 
 does not print any output.
 
+While on tests. I find it unfortunate that `v test` has not cli option to stop test execution after the first failure. 
+Sometimes you make a breaking change and you need to review and fix all the test failures. Which you usually do one 
+after the other. 
+
+
 ### Inconsistent naming conventions for structs
 V internal structs such as string, bytes etc. are lowercase snake_case. Whereas, the examples in the documentation 
 for user created structs is CamelCase. That is not consistent.
