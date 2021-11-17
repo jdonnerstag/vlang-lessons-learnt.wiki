@@ -81,4 +81,14 @@ Exiting
 
 Again: a V string function (eprintln) failing while writing the content of the string. "use of uninitialized value".
 
-That is how far I am right now.
+The an expert from the V community suggested it might be a stack overflow, and I should increase it. On WSL it a little tricky:
+
+```
+> ulimit -s
+8192
+> sudo prlimit --stack=unlimited --pid=$$; ulimit -s 196000
+> ulimit -s
+196000
+```
+
+But the output has not changed. No difference :(
