@@ -1,0 +1,84 @@
+While developing V-Rosie I occasionally had "unhandled exception" errors. Usually with a vlang backtrace, but occassionally without. Even `-cg` did not print any additional info. Usually the culprit was quickly identified and the problem fixed. V-lang is not yet production ready and you need to expect edge cases which don't yet work. So you re-arrange your source code a little, review the generated C-source code, and the problem is fixed (and a git issue created to fix it in V).
+
+However, once it wasn't that easy. I had a `mut symbols []string` variable in a struct. The array was mutable to support initializing the array with data retrieved during some (non trivial) initialisation process. But afterwards, the array was meant to be immutable. 
+
+The unhandled exception happened in a V-test function: `assert parser.symbols[0] == "main.*"`. Absolutely nothing special about this assertion which simply compares two strings. So I added debug-prints directly after the initialisation phase, and before the assertion. Now it crashed with my last debug-print, just before the original assertion. I've added more debug-prints after each processing step, in between initialisation and the assertion. I came closer, but some of the processing steps are complex functions, and I thought may be there are more intelligent ways to identify the root cause. 
+
+I compiled my test case on WSL/Ubuntu with 
+
+```../v/v -cg -keepc -showcc -modules/rosie/compiler_vm_backend/capture_test.v```
+
+First with tcc, but tcc does not add line numbers to the debug information, so that gdb, valgrind, etc. are only print function names. Then I switched to gcc 
+
+```../v/v -cg -keepc -showcc -cc gcc modules/rosie/compiler_vm_backend/capture_test.v``` 
+
+and run gdb. The idea was: gdb will stop execution (`gdb run`) upon unhandled exception, do `bt` to print the backtrack. But that didn't work. The program exited with return code 1 and bt was empty. I did this multiple times, but the exception did not occur. 
+
+I thought, must be something related to memory access. Somehow I either read from or write to some invalid memory block. I must admit I'm not an expert for this, but because people previously talked about Valgrind, I tried Valgrind with the executable: 
+
+```valgrind -v --tool=memcheck --leak-check=yes --log-file=valgrind.log ./modules/rosie/compiler_vm_backend/capture_test```
+
+And the log indeed listed several memory leaks and access problems. The first error entry looked like: 
+```
+==531== Invalid read of size 2
+==531==    at 0x4C38750: memmove (in /usr/lib/valgrind/vgpreload_memcheck-amd64-linux.so)
+==531==    by 0x43339F: vmemcpy (capture_test.tmp.c:10367)
+==531==    by 0x43A0BF: string_clone (capture_test.tmp.c:12301)
+==531==    by 0x43F7F6: StrIntpData_get_fmt_format (capture_test.tmp.c:13830)
+==531==    by 0x440D90: str_intp (capture_test.tmp.c:14255)
+==531==    by 0x4C924E: rosie__compiler_vm_backend__test_05 (capture_test.tmp.c:32818)
+==531==    by 0x4E1187: main (capture_test.tmp.c:35098)
+==531==  Address 0x5685b10 is 0 bytes inside a block of size 7 free'd
+==531==    at 0x4C32D3B: free (in /usr/lib/valgrind/vgpreload_memcheck-amd64-linux.so)
+==531==    by 0x431DBD: _v_free (capture_test.tmp.c:10082)
+==531==    by 0x43DD2E: string_free (capture_test.tmp.c:13364)
+==531==    by 0x432399: VAssertMetaInfo_free (capture_test.tmp.c:10181)
+==531==    by 0x473488: main__cb_assertion_ok (capture_test.tmp.c:22732)
+==531==    by 0x4C90A8: rosie__compiler_vm_backend__test_05 (capture_test.tmp.c:32798)
+==531==    by 0x4E1187: main (capture_test.tmp.c:35098)
+==531==  Block was alloc'd at
+==531==    at 0x4C31B0F: malloc (in /usr/lib/valgrind/vgpreload_memcheck-amd64-linux.so)
+==531==    by 0x4316AA: malloc_noscan (capture_test.tmp.c:9987)
+==531==    by 0x43A09F: string_clone (capture_test.tmp.c:12299)
+==531==    by 0x4880CA: rosie__runtime_v2__Symbols_add (capture_test.tmp.c:24831)
+==531==    by 0x4D051E: rosie__compiler_vm_backend__Compiler_add_open_capture (capture_test.tmp.c:33689)
+==531==    by 0x4CF7E5: rosie__compiler_vm_backend__Compiler_compile (capture_test.tmp.c:33574)
+==531==    by 0x4D68DB: rosie__compiler_vm_backend__parse_and_compile (capture_test.tmp.c:34585)
+==531==    by 0x4A4D22: rosie__compiler_vm_backend__prepare_test (capture_test.tmp.c:28090)
+==531==    by 0x4C8650: rosie__compiler_vm_backend__test_05 (capture_test.tmp.c:32711)
+==531==    by 0x4E1187: main (capture_test.tmp.c:35098)
+```
+
+At least it confirmed my impression that someone is changing my string data. 
+
+The I got the hint to use clang like 
+
+```../v/v -cg -keepc -showcc -cc clang -cflags -fsanitize=memory modules/rosie/compiler_vm_backend/capture_test.v``` 
+
+and output was:
+
+```
+> C compiler cmd: clang "@/tmp/v_1000/capture_test.tmp.c.rsp"
+> C compiler response file "/tmp/v_1000/capture_test.tmp.c.rsp":
+  -fsanitize=memory -std=gnu99 -D_DEFAULT_SOURCE -g -O0 -o "/home/pz65n8/vlang-rosie/modules/rosie/compiler_vm_backend/capture_test" "/tmp/v_1000/capture_test.tmp.c" -rdynamic -lm
+Parse and compile: '"a"*' ----------------------------------------
+1 - main.* - 0x701000001db0
+2 - main.* - 0x701000001db0
+3 - main.* - 0x701000001db0
+Uninitialized bytes in __interceptor_write at offset 4 inside [0x702000000940, 28)
+==705==WARNING: MemorySanitizer: use-of-uninitialized-value
+    #0 0x511dac in _write_buf_to_fd /tmp/v_1000/capture_test.tmp.c:9881:12
+    #1 0x511b20 in _writeln_to_fd /tmp/v_1000/capture_test.tmp.c:9862:3
+    #2 0x510855 in eprintln /tmp/v_1000/capture_test.tmp.c:9791:3
+    #3 0x6c7231 in rosie__compiler_vm_backend__test_05 /tmp/v_1000/capture_test.tmp.c:28163:2
+    #4 0x706001 in main /tmp/v_1000/capture_test.tmp.c:30144:30
+    #5 0x7fe6e7e21bf6 in __libc_start_main /build/glibc-S9d2JN/glibc-2.27/csu/../csu/libc-start.c:310
+    #6 0x431819 in _start (/home/pz65n8/vlang-rosie/modules/rosie/compiler_vm_backend/capture_test+0x431819)
+
+SUMMARY: MemorySanitizer: use-of-uninitialized-value /tmp/v_1000/capture_test.tmp.c:9881:12 in _write_buf_to_fd
+Exiting
+```
+
+Again: a V string function (eprintln) failing while writing the content of the string. "use of uninitialized value".
+
+That is how far I am right now.
