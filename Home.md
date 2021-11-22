@@ -405,3 +405,16 @@ IMHO V-lang is a little inconsistent regarding the use of `?` for calling functi
 1. `return my_function()`  => Whatever my_function returns, pass it on the parent. No `?`
 
 A simple explanation could be: whenever the optional gets handled within the function, than no `?`. If the optional should be passed on to the parent, then use `?`. The only one that doesn't fit is `return`. IMHO `?` should be required in the return context.
+
+### Cli option to stop test execution after first failure
+
+I raised a feature request to support "stop test execution after first failure". This is now available, though not yet documented. I personally would also like to see an easy to use command line option.
+```
+With latest V 7b72326, you can now do:
+VJOBS=1 VTEST_FAIL_FAST=1 ./v test . .
+or
+VJOBS=1 ./v test -fail-fast .
+```
+Doing just `./v test -fail-fast .` also works, but may not do what you expect, since if you do not set `VJOBS` explicitly to 1 (sequential execution), then all the tests, that were already started in parallel to the one that failed, will still continue their execution.
+
+We can also make `-fail-fast` set `VJOBS` to 1 implicitly, if that is what people want, at the cost of making the 2 options slightly interdependent.
