@@ -146,3 +146,5 @@ And that did the trick.
 Lessons learnt: 
 - For now use only use simple expressions in assert statements (e.g. maps don't work either). In doubt, assign it to a temp variable before the assertion
 - Use clang and the sanitizers as shown above (or Valgrind. The output looks very similar). Concentrate on `heap-use-after-free` and `heap-buffer-overflow` errors. And if you see some indication that an assertion is involved when freeing the memory, then you know what to do.
+
+Taking a 2nd look at the initial Valgrind output, it is pretty similar to clang with sanitizer, and already provided the necessary information. Only I was not yet able to relate it to V-lang and its `assert` statement.
