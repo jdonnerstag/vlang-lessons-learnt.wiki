@@ -418,3 +418,38 @@ VJOBS=1 ./v test -fail-fast .
 Doing just `./v test -fail-fast .` also works, but may not do what you expect, since if you do not set `VJOBS` explicitly to 1 (sequential execution), then all the tests, that were already started in parallel to the one that failed, will still continue their execution.
 
 We can also make `-fail-fast` set `VJOBS` to 1 implicitly, if that is what people want, at the cost of making the 2 options slightly interdependent.
+
+### Trouble with pointers (and assertions again!)
+
+A very easy example. Any ideas on what might go wrong here?
+```
+struct Inner { str string }
+
+struct Outer { inner Inner }
+
+fn (o Outer) inner() &Inner { return &o.inner }
+
+fn test_ptr() ? {
+    outer := Outer{}
+    eprintln("${voidptr(&outer)}: ${voidptr(&outer.inner)} == ${voidptr(outer.inner())}")
+    assert &outer.inner == outer.inner()
+}
+```
+
+Running this test actually succeeds. You may use `v -stats` to print the output. And you'll be surprised: the printed values for `voidptr(&outer.inner)` and `voidptr(outer.inner())` are different?? How can the assertation succeed, if the references are different?
+
+Well, the assertion does not compare the pointers, but it is a V-lang feature that pointers are automatically de-referenced. Which means that the assertion compares the struct values and not the pointers. You can easily validate this by reviewing the generated C-code `v -stats -keepc -showcc -cg ..`.
+
+Ok, so I changed the assertion to `assert ptr_str(voidptr(&outer.inner)) == ptr_str(outer.inner())` and now it fails. That is good and bad. Good, because we are now able to reproduce the problem, and bad, because we still don't know where things go wrong.
+
+A closer look at the generated C-code for `fn (o Outer) inner() &Inner { return &o.inner }` makes we wonder. The function body copies the receiver `o` struct?!?!. It doesn't need to, but obviously it is because the receiver is not declared with `mut` and neither is it explicitely a pointer. The solution: either of the following changes makes the example work as envisioned.
+
+```
+fn (mut o Outer) inner() &Inner { return &o.inner }
+
+fn (o &Outer) inner() &Inner { return &o.inner }
+```
+
+Since in my case it doesn't need to be mutable, I choose the 2nd approach.
+
+Quite a nasty issue, and certainly I'll watch out for in the future.
