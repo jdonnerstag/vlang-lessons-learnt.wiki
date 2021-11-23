@@ -452,4 +452,6 @@ fn (o &Outer) inner() &Inner { return &o.inner }
 
 Since in my case it doesn't need to be mutable, I choose the 2nd approach.
 
+My lesson learnt: in doubt immutable means also for structs (not just literals) "make an implicit copy". It doesn't mean "you can easily pass around a reference, as it is guaranteed that it will never be modified"
+
 Quite a nasty issue, and certainly I'll watch out for in the future.
