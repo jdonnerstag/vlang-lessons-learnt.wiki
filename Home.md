@@ -406,6 +406,13 @@ IMHO V-lang is a little inconsistent regarding the use of `?` for calling functi
 
 A simple explanation could be: whenever the optional gets handled within the function, than no `?`. If the optional should be passed on to the parent, then use `?`. The only one that doesn't fit is `return`. IMHO `?` should be required in the return context.
 
+But there is more: accessing map values. E.g.
+- `a := mymap["x"]` will return either the value found or the default value of the map value type. It will not panic or throw an error => IMHO this should be fixed
+- `a := mymap["x"]?` will return an error if not found
+- `a := mymap["x"] or { 123 }` is also fine to provide a default value
+
+I wish the V's syntax would be more consistent here.
+
 ### Cli option to stop test execution after first failure
 
 I raised a feature request to support "stop test execution after first failure". This is now available, though not yet documented. I personally would also like to see an easy to use command line option.
