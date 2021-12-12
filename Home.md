@@ -371,6 +371,9 @@ That it's more of a tweak then a feature is also evident by the `[params]` (comp
 
 Maps have fairly recently been added to V-lang. Unfortunately V's assert statement does not yet support it. E.g. `assert mymap["abc"] == 123` will print `*unknown value*` for the left part if the assertation does not match. But that is not my main point. My main point is that V-lang has no *generic* means to extend how values are printed. Some interface that structs might implement and which features such as asserts (and possibly others) are leveraging. May be `str()` which is already used for string interpolation (formatting).
 
+Another gotcha with V assertations: Something like `assert "net" in p.main.imports` will be basically end in an endless loop. The issue seems related to the `in` operator in combination with maps. Add extra brackets such as `assert ("net" in p.main.imports)` and it'll work.
+
+
 ### Build system
 
 It is nice and easy to build or run a single executable or shared library, but V has nothing to help with release management. E.g. my little vrosie project has:
