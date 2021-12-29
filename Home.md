@@ -80,12 +80,20 @@ I'm also yet undecided whether I like source code and test files (and test data)
 What I also don't like is that you can have only one executable per directory. You need a 'main' module, and all *.v files in the same directory are considered part of the module. You must use a directory per executable strategy. Which also generates the executable in the that directory. I would prefer to generate them in the ./bin folder. The only way to achieve this right now: create your own little post-compiler script that copy the files. I think I mentioning it elsewhere already, but V has not real build-system with pre- and post-processors etc.. It basically is just the compiler.
 
 ### Array slicing
-I like the python approach to use `ar[..10]` or `ar[-10 ..]`, and when using a range to automatically make sure that 
-lower and upper boundaries are properly adjusted if needed. Unfortunately V-lang doesn't have it and you need to do
-`ar[.. math.max(0, ar.len - 10)]` and the like.
+I like the python approach to use negative indexes such as `ar[-10 ..]`, and more generically, when using a range to automatically 
+make sure that lower and upper boundaries are properly adjusted if needed. For performance reasons, V-lang doesn't have it. Instead 
+you need to do `ar[.. math.max(0, ar.len - 10)]` or similar.
 
 In that context, math.max() and friends seem to have issues with casting the return type. It seems they always 
 return f64 so that you actually need to write: `ar[.. u64(math.max(0, ar.len - 10))]` to work.
+
+Update: Since recently, V-lang supports `ar#[-10 ..]`. Please note the extra `#` which tells the V-compiler to use 
+another range implementation. An implementation that is similar to Python's approach, and always returns a slice. The
+slice might be empty though. Please see the V-lang docs for more details. I'm undecided yet whether I like the extra '#'.
+As mentioned in one of the other entries, I like to think of operators as syntax-sugar for (core) functions. Unfortunately
+V-lang has no such core functions for either of the range types. Which also means, that ranges are not extensible. They
+are only available for (core) types which are hard-coded in the compiler.
+
 
 ### Assert with message
 V-lang has an `assert` statement, but unfortunately it does not support an optional error message, such as
