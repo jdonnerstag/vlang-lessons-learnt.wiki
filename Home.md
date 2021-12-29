@@ -398,7 +398,7 @@ for x in iter {
 
 V will make a copy of `iter` and update the copy. Currently my only solution is: manually craft the loop yourself
 
-### Slight inconsitency use of `?`
+### Slightly inconsistent use of `?`
 
 IMHO V-lang is a little inconsistent regarding the use of `?` for calling functions that return an optional. What do I mean with that:
 
@@ -465,3 +465,9 @@ Since in my case it doesn't need to be mutable, I choose the 2nd approach.
 My lesson learnt: in doubt immutable means also for structs (not just literals) "make an implicit copy". It doesn't mean "you can easily pass around a reference, as it is guaranteed that it will never be modified"
 
 Quite a nasty issue, and certainly I'll watch out for in the future.
+
+### Uniform Function Call Syntax
+
+An interesting [idea](https://en.wikipedia.org/wiki/Uniform_Function_Call_Syntax) mentioned in one of the [V Discord channels](https://discord.com/channels/592103645835821068/592106336838352923/925110018066493452). Unfortunately V-lang is not supporting it.
+
+
