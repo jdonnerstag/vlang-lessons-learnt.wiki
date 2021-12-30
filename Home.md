@@ -478,4 +478,8 @@ Quite a nasty issue, and certainly I'll watch out for in the future.
 
 An interesting [idea](https://en.wikipedia.org/wiki/Uniform_Function_Call_Syntax) mentioned in one of the [V Discord channels](https://discord.com/channels/592103645835821068/592106336838352923/925110018066493452). Unfortunately V-lang is not supporting it.
 
+### Explicit module name vs implicit directory
+
+My little Rosie lib allows to combine different parsers, optimizers, compilers and runtimes. Initially I played with different instruction sets
+for the runtime virtual machine, then a core-0 parser and an RPL based parser, then different RPL dialects requiring additional parsers, and so on. I leverage V's module systems by creating a component directory, e.g. ./parser, and a subdirectory per parser. When I start with a new component, I often copy & paste something existing. Occassionally I forget to update the 'module ...' declarations. The V-compiler will complain ofcourse and usually the root cause is obvious, but it made me think: why do we need the 'module' statement? Why not leverage the directory name as module name. What is the additional value of being able to have multiple different modules within the same directory? Some people may argue that rules for directory names are dependent on the Operating System and the rules are different from module name rules (all lowercase etc.). But directory names can be checked as well. I'm uncertain.
 
