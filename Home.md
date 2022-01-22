@@ -486,4 +486,8 @@ for the runtime virtual machine, then a core-0 parser and an RPL based parser, t
 ### Nameing convention for receivers
 
 V's nameing convention suggests 1-letter receiver names, e.g. `fn (p Parser) my_fn()`. I don't have a strong opinion after some time coding a V project, but I slightly prefer python's `self`. To me, it makes it more obvious. 
- 
+
+### Const blocks
+
+Strangely the syntax is `const ( .. )` and not `const { .. }`. Vlang is usually using curly brackets for blocks. Except when it comes to const-block, where they are using parenthesis. 
+
