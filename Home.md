@@ -491,3 +491,17 @@ V's nameing convention suggests 1-letter receiver names, e.g. `fn (p Parser) my_
 
 Strangely the syntax is `const ( .. )` and not `const { .. }`. Vlang is usually using curly brackets for blocks. Except when it comes to const-block, where they are using parenthesis. 
 
+### 'return' issues
+
+I've stumbled upon this issue more then once. Let's say you have an `if` or `match` statement (with assignement), then you can not return from within these blocks. The compiler throws an error upon the return statement. The solution is to first declare the variable and assign to it in each switch block. But like below it is not always nice. Initialising a "PatternCompiler" is potentially expensive.
+
+```
+fn (mut c Compiler) compile_elem(pat rosie.Pattern, alias_pat rosie.Pattern) ? {
+    mut be := match pat.elem {
+        rosie.LiteralPattern { PatternCompiler(StringBE{ pat: pat, text: pat.elem.text }) }
+        none { return error("Pattern not initialized !!!") }
+    }
+
+    be.compile(mut c)?
+}
+```
