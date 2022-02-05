@@ -505,3 +505,13 @@ fn (mut c Compiler) compile_elem(pat rosie.Pattern, alias_pat rosie.Pattern) ? {
     be.compile(mut c)?
 }
 ```
+
+### Raw string inconsitency
+
+You can define raw string literals like `r"\n"`. Raw means that what is in between the quotes will not be unescaped but is taken verbatim. `r"\n" == "\\n"`. It is not a big thing, but ocassionaly it makes the code (string) more readable, which is good. Unfortunately raw string literals are not consistently allowed where string literal are possible. E.g. the following declaration of a map with string key values, raises a compiler error message:
+```
+x := {
+   r"ab": 1
+   r"bc": 2
+}
+```
