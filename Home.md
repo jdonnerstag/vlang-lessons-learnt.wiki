@@ -515,3 +515,17 @@ x := {
    r"bc": 2
 }
 ```
+
+### Interesting use of 'match' 
+
+A little unexpected to me, the following works: An expression in match
+
+```
+m := rand.intn(100)
+x := match true {
+  m == 0 {'blah'}
+  m == 1 {'brah'}
+  m < 10 {'less then 10'}
+  else { 'error' }
+}
+```
