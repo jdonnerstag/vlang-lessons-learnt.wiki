@@ -104,6 +104,7 @@ V-lang has an `assert` statement, but unfortunately it does not support an optio
 `assert` is probably not ready yet, e.g. `src := "abced"; assert byte(30) == src[0]` does not work. Assert will report
 the right value as "*unknown value*". Whereas if you do `src := "abced"; x := src[0]; assert byte(30) == x` it will do.
 
+
 ### test fails but no output
 I had a function that was causing a divide-by-zero runtime error. I first didn't know because even though 
 the result said that a test failed, no output was printed as it usually happens when a test fails. I was confused
@@ -255,10 +256,17 @@ fn test_pass_array() {
 ```
 Looking at the C code then a ptr to array is provided, but the code produced for ar.last() assumes it is an array (not a ptr). It looks like the C-code generated for ar.last() (or any array function?) is wrong.
 
-### Sumtype cotcha
+### Sumtype gotcha
 
 Imagine some code like: `if rtn is YamlListValue { rtn = rtn.ar[p] }` and a compiler error message like "The error message may be field 'ar' does not exist or have the same type in all sumtype variants". The error message is correct, not all sumtype variants have an 'ar' field. But that is why I'm using smart cast in the first place. The solution is simple, but the error message is giving no hint in that direction: `if mut rtn is YamlListValue { rtn = rtn.ar[p] }`. Just add `mut` to the if-statement. My suggestion to the V-team: improve the error message.
 
+### Function names can not be keyword, such as match
+
+I wanted to create a function (attached to struct) with the name 'match'. Which currently is not possible, as 'match' is a keyword in Vlang. The compiler will complain. Unfortunately VLang doesn't have a proper grammar file right now (like Zig for example), which IMHO would help remove uncertainty.
+
+### Build-in module names can not be used in your own modules
+
+I wanted to add a CLI tool to my app, and I thought 'cli' is a good name for a sub-module under the main module, e.g. 'rosie.cli'. Unfortunately that doesn't work right now. Even though it's only a submodule, the compiler complains, reporting that 'cli' is already a module name. Which is true, vlib comes with a cli module, but in a different parent module. Vlang currently ignore the context (parent) and just compares the last name. 
 
 ### Macros / Compile time code generation / extendable built process
 I like Julia's and NIM's metaprogramming capabilities and ways of doing it, which is safe, compared to C macros. It allows to generate V-code at compile time. This is useful e.g. for 
@@ -483,9 +491,9 @@ An interesting [idea](https://en.wikipedia.org/wiki/Uniform_Function_Call_Syntax
 My little Rosie lib allows to combine different parsers, optimizers, compilers and runtimes. Initially I played with different instruction sets
 for the runtime virtual machine, then a core-0 parser and an RPL based parser, then different RPL dialects requiring additional parsers, and so on. I leverage V's module systems by creating a component directory, e.g. ./parser, and a subdirectory per parser. When I start with a new component, I often copy & paste something existing. Occassionally I forget to update the 'module ...' declarations. The V-compiler will complain ofcourse and usually the root cause is obvious, but it made me think: why do we need the 'module' statement? Why not leverage the directory name as module name. What is the additional value of being able to have multiple different modules within the same directory? Some people may argue that rules for directory names are dependent on the Operating System and the rules are different from module name rules (all lowercase etc.). But directory names can be checked as well. I'm uncertain.
 
-### Nameing convention for receivers
+### Naming convention for receivers
 
-V's nameing convention suggests 1-letter receiver names, e.g. `fn (p Parser) my_fn()`. I don't have a strong opinion after some time coding a V project, but I slightly prefer python's `self`. To me, it makes it more obvious. 
+V's naming convention suggests 1-letter receiver names, e.g. `fn (p Parser) my_fn()`. I don't have a strong opinion after some time coding a V project, but I slightly prefer python's `self`. To me, it makes it more obvious. 
 
 ### Const blocks
 
