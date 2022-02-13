@@ -145,9 +145,8 @@ struct X {
 }
 ```
 
-In that context, I also don't like that I'm not allowed to put in default default value. V prints a warning, which, when generating
-production code with `-prod` will fail with an error message. IMHO it make the code more readable to add default, even if its
-system defaults.
+In that context, I also don't like that I'm not allowed to use system default as default value for a variable. V prints a warning, which, when generating production code with `-prod` will fail with an error message. It make the code more readable to add defaults, even when it is
+a system default.
 
 ### range, at, iterator conventions
 Unfortunatly V doesn't seem to have conventions for implementing certain syntactic sugar, e.g.
