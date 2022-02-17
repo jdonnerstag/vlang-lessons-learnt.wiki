@@ -536,3 +536,14 @@ x := match true {
   else { 'error' }
 }
 ```
+
+### Iterate over enums at comptime
+
+In my little project I needed something like:
+```
+$for e in SymbolEnum { 
+   symbols.symbols << e.name
+}
+```
+
+Unfortunately that is not (yet) available
