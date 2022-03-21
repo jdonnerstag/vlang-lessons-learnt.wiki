@@ -7,7 +7,7 @@ raising issues with the core developers. Mostly to avoid asking stupid questions
 ### 0-chars in strings
 * `"\0"` prints a warning that 0 chars are not allowed in strings (for easy C interoperability reasons I assume)
 * however `"\000"` (otcal representation) works fine
-* `"\x00"`, the `"\x<hex>"` notation is not supported
+* (now available) `"\x00"`, the `"\x<hex>"` notation is not supported
 * `"\u<uuuu>"` for unicodes is also not supported
 
 I think V is a bit confused about C-style `\0` terminated strings and V-strings (len attribute). I fully understand that V's core needs to interact a lot with C-libs and C-interoperability should be easy for core and lib-developers. But should users care? Either V-string are C-style and `\0` terminates a string, but then we need a []byte that does not. Or the len attribute is used and `\0` has no special meaning. By means of special functions, e.g. from_cstring(), to_cstring() it might be handled. A CString struct probably requires a lot of copy & paste, since V has no String-interface which would allow for multiple different implementations.
