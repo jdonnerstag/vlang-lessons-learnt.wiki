@@ -2,7 +2,7 @@ Welcome to the vlang-lessons-learnt wiki!
 
 This repo is really only about documenting my experience with V-lang, gotchas, things to remember etc..
 The information are in no particular order. I plan to gain a bit of experience with V first, before
-raising issues with the core developers. Mostly to avoid asking for stupid things.
+raising issues with the core developers. Mostly to avoid asking stupid questions.
 
 ### 0-chars in strings
 * `"\0"` prints a warning that 0 chars are not allowed in strings (for easy C interoperability reasons I assume)
@@ -10,19 +10,19 @@ raising issues with the core developers. Mostly to avoid asking for stupid thing
 * `"\x00"`, the `"\x<hex>"` notation is not supported
 * `"\u<uuuu>"` for unicodes is also not supported
 
-I think V is a bit confused about C-style `\0` terminated strings and V-strings (len attribute). I fully understand that V's core needs to interact a lot with C-libs and C-interoperability should be easy for core and lib-developers. But should users care? Either V-string are C-style and `\0` terminates a string, then we need a []byte that does not. Or the len attribute is used and `\0` has no special meaning. By means special functions, e.g. from_cstring(), to_cstring() it might be handled. A CString struct probably required a lot of copy & paste, since V has no String-interface which would allow multiple different implementations.
+I think V is a bit confused about C-style `\0` terminated strings and V-strings (len attribute). I fully understand that V's core needs to interact a lot with C-libs and C-interoperability should be easy for core and lib-developers. But should users care? Either V-string are C-style and `\0` terminates a string, but then we need a []byte that does not. Or the len attribute is used and `\0` has no special meaning. By means of special functions, e.g. from_cstring(), to_cstring() it might be handled. A CString struct probably requires a lot of copy & paste, since V has no String-interface which would allow for multiple different implementations.
 
 ### Test that a method throws an error
-* `if _ := fn_that_may_throw_an_error { assert false }`
-* Within the if / else block, the error message is available
 
-This can also be used implement something like: If the preferred approach succeed, good. If it fails with an error, then use an alternative approach.
+* `if _ := fn_that_may_throw_an_error { assert false }`
+
+It also works with if/else like this, and the `err` value is also available.
 ```
 res := ""
 if res = my_fn_that_raises_an_error() {
     // ok path
 } else {
-    res = another_function()?
+    res = another_function(err)?
 }
 ```
 
@@ -67,17 +67,17 @@ This offers the following option
 * Create a soft-link in ~<user>/.modules to point to the directory where your module resides. 
 * Create a soft-link in your ./modules directory to point to the directory where your module resides. 
 
-Either of the last two options, is what I'm currently using.
+I'm currently using the last one, as it provides me the most obvious which modules I'm using. 
 
 v.mod: I haven't tested what will happen if you create a soft-link in <home>.vmodules and then do an `vpm upgrade`.
 
 Win10 now supports soft-links as well: e.g. mklink /d $HOMEPATH/.vmodules/mmap $MY_VLIBS\modules\mmap
 
-Also looking at the modules already registered in VPM you see that all modules have their source code in the main directory. After some weeks of developing the mmap and yaml modules, I don't like that very much. I prefer to have source code in some 'src' directory. In the root folder they are mixed for all sort of other files (v.mod, readme.md, .gitignore, and so on).
+Also looking at the modules already registered in VPM you see that all modules have their source code in the main directory. After some weeks of developing the mmap and yaml modules, I don't like that very much. I prefer to have source code in some 'src' directory. In the root folder they are mixed with all sort of other files (v.mod, readme.md, .gitignore, and so on).
 
 I'm also yet undecided whether I like source code and test files (and test data) in the same directory. My tendency is more to have it separate. I haven't checked, but what happens to test data when building the .exe file? E.g. in case of the YAML module, I have plenty test data files located in a subdirectory? Unfortunately the docs is not really clear on this.
 
-What I also don't like is that you can have only one executable per directory. You need a 'main' module, and all *.v files in the same directory are considered part of the module. You must use a directory per executable strategy. Which also generates the executable in the that directory. I would prefer to generate them in the ./bin folder. The only way to achieve this right now: create your own little post-compiler script that copy the files. I think I mentioning it elsewhere already, but V has not real build-system with pre- and post-processors etc.. It basically is just the compiler.
+What I also don't like is that you can have only one executable per directory. You need a 'main' module, and all *.v files in the same directory are considered part of the module. You must use a directory per executable strategy. Which also generates the executable in the that directory. I would prefer to generate them in the ./bin folder. The only way to achieve this right now: create your own little build-script that copies the files. I think I mentioning it already elsewhere, but V has no build-system with pre- and post-processors etc.. It basically is just the compiler.
 
 ### Array slicing
 I like the python approach to use negative indexes such as `ar[-10 ..]`, and more generically, when using a range to automatically 
@@ -85,7 +85,7 @@ make sure that lower and upper boundaries are properly adjusted if needed. For p
 you need to do `ar[.. math.max(0, ar.len - 10)]` or similar.
 
 In that context, math.max() and friends seem to have issues with casting the return type. It seems they always 
-return f64 so that you actually need to write: `ar[.. u64(math.max(0, ar.len - 10))]` to work.
+return f64 so that you actually need to write: `ar[.. u64(math.max(0, ar.len - 10))]` for it to work.
 
 Update: Since recently, V-lang supports `ar#[-10 ..]`. Please note the extra `#` which tells the V-compiler to use 
 another range implementation. An implementation that is similar to Python's approach, and always returns a slice. The
@@ -121,7 +121,7 @@ after the other.
 V internal structs such as string, bytes etc. are lowercase snake_case. Whereas, the examples in the documentation 
 for user created structs is CamelCase. That is not consistent.
 
-I like constants to be all UPPERCASE. Not recommended in V.
+I like constants to be all UPPERCASE. Not recommended or possible in V.
 
 ### Inconsistency in import
 With `import xyz` you can import a module. But you must fully qualify the function in the source code like `xyz.my_fn()`, 
@@ -129,7 +129,7 @@ which I like. And I fully agree that it makes it easier to read the code. Unfort
 which imports my_fn() into the namespace of my current module. It does not require a fully qualified name upon its use.
 
 ### string, byte and arrays are limited to 2GB entries
-We have a little memory mapping modul, because we need to read files which are >10 GB. This is not possible with the built-in
+I developed a little memory mapping modul, because we needed to read files which are >10 GB. This is not possible with the built-in
 string or []byte types, as there len variable is an `int` which in V is 32bit. Which means strings can not have more then 2GB 
 chars. We developed our own large_string module with an i64 len field. 
 
@@ -171,7 +171,7 @@ for {
 
 Similarly for `for i, line in file` 
 
-Or like below, which I think makes it even easier create iterators. But it requires
+Or like below, which I think makes it even easier to create iterators. But it requires
 an `iterator` attribute and `yield` keyword. Again the compiler would simply replace 
 `for line file.line_iter()` pretty much with the iterator function body. An advantage,
 compared to python, would be that exceptions are not silently swollowed, and the overhead
@@ -231,7 +231,7 @@ Observations are:
 
 I'm undecided whether I like this or not. Usually I group my vars by purpose, which makes the source code more readable. But may be that is an old C++/Java experience, where structs or classes tend to be large. In V, the struct definition is usually not that long.
 
-I'm more concerned with data placement, when the exact offset, length and padding is relevant for reading and writing binary data structures. Placement is not supported right now anyways, but don't see how it could.
+I'm more concerned with data placement, when the exact offset, length and padding is relevant for reading and writing binary data structures. Placement is not supported right now anyways, but I don't see how it could.
 
 Struct field which are private mutable and public immutable (read-only)? imho, enough adding [pub-read-only] attribute...
 
@@ -340,11 +340,11 @@ afaik, it is also a linux only tool
 ### Compiler maturity
 As of writing this entry, I'm using 'V 0.2.2 5452ba4', which is the latest. So far I'm mostly ok with V, but I would rate the compiler maturity currenty 'alpha'. Be prepared for unexpected compiler crashes, generated C-code that doesn't compile, workarounds because of bugs, edge cases not working, thin or incomplete documentation, inconsistencies, etc.. This sounds more negativ than it is. The community is usually supportive, and V users are currently probably mostly people that like coding and fully aware of the status of V-lang. I guess the V core team is realizing that it takes more time then expected. Originally they planned to be production ready around Christmas 2019. 
 
-On this topic: upgrade V doesn't work on Win10. Neither 'v up' nor 'make'. I always have to delete the V folder and re-install from scratch. UPDATE: This seems fixed now. I use 'make -tcc' in Windows.
+On this topic: upgrade V doesn't work on Win10. Neither 'v up' nor 'make'. I always have to delete the V folder and re-install from scratch. UPDATE: This seems fixed now. I use 'make -tcc' on Windows.
 
 ### I had it ones that not all return paths are checked
 
-Argh. I didn't create a test case for the V-devs. My fault. I had it ones that the program compiled fine but ran into a panic. It remember it was in a function returning a struct or an error. The program paniced when I tried to access the struct in a return stmt. After a while I figured that the function producing the return value, did not return anything in a very specific situation. It took me some time, but then I figured that the function which had several if-then-else statements, did not return anything (no value and no error) in one specific case. Ups. I fixed it and it worked (and I forgot about it :( ). The point is: the compiler didn't complain. 
+Argh. I didn't create a test case for the V-devs. My fault. I had it ones that the program compiled fine but ran into a panic. I remember it was in a function returning a struct or an error. The program paniced when I tried to access the struct in a return stmt. After a while I figured that the function producing the return value, did not return anything in a very specific situation. It took me some time, but then I figured that the function which had several if-then-else statements, did not return anything (no value and no error) in one specific case. Ups. I fixed it and it worked (and I forgot about it :( ). The point is: the compiler didn't complain. 
 
 ### Structs and uninitialized references
 
@@ -355,7 +355,7 @@ When you create a struct with a ref variable, e.g. `struct Ax { b &Bref }` then 
 Apologies, this one will be a little longer.
 The use case (problem) first: The rosie compiler needs to generate byte code for different pattern, e.g. char, string, charset, groups and aliases. Rosie is a pattern language and supports multipliers (?, +, *, {n,m}) and predicates (<, >, !). There is a generic byte code pattern that can be applied for predicates and multipliers. Some pattern however benefit from optimized byte code. I seek a V-lang supported design pattern, that delivers easy to read, easy to maintain (no copy & paste) and flexible to modify source code. E.g. in a first implementation, it is fine for every rosie pattern to generate byte code for the generic pattern. Later, and step by step, optimized byte code will be generated for individual rosie patterns.
 
-In Java I would design an abstract base class, which implements the logic for the generic pattern. And concrete subclasses for the specialisations. These concrete subclasses would first be empty, inheriting everyhting from the base class. The abstract base class typically consists of a single entry method, which calls severals other object methods, which may again call other methods. Which allows subclasses to remain small and clean, by overriding only the few methods needed, to generate the optimized code. If the generic code must be adjusted, you only need to modify the abstract base class. Very easy, readable, maintainable and yet flexible.
+In Java I would design an abstract base class, which implements the logic for the generic pattern. And concrete subclasses for the specialisations. These concrete subclasses would first be empty, inheriting everything from the base class. The abstract base class typically consists of a single entry method, which calls severals other object methods, which may again call other methods. Which allows subclasses to remain small and clean, by overriding only the few methods needed, to generate the optimized code. If the generic code must be adjusted, you only need to modify the abstract base class. Very easy, readable, maintainable and yet flexible.
 
 I know that V-lang has no inheritance, so that very design pattern cannot be applied. But what would be a V-lang compliant design pattern, that delivers source code which has equally good attributes. 
 
@@ -386,7 +386,7 @@ That it's more of a tweak then a feature is also evident by the `[params]` (comp
 
 Maps have fairly recently been added to V-lang. Unfortunately V's assert statement does not yet support it. E.g. `assert mymap["abc"] == 123` will print `*unknown value*` for the left part if the assertation does not match. But that is not my main point. My main point is that V-lang has no *generic* means to extend how values are printed. Some interface that structs might implement and which features such as asserts (and possibly others) are leveraging. May be `str()` which is already used for string interpolation (formatting).
 
-Another gotcha with V assertations: Something like `assert "net" in p.main.imports` will be basically end in an endless loop. The issue seems related to the `in` operator in combination with maps. Add extra brackets such as `assert ("net" in p.main.imports)` and it'll work.
+Another gotcha with V assertations: Something like `assert "net" in p.main.imports` will basically end in an endless loop. The issue seems related to the `in` operator in combination with maps. Add extra brackets such as `assert ("net" in p.main.imports)` and it works.
 
 
 ### Build system
