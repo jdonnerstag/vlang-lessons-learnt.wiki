@@ -547,3 +547,12 @@ $for e in SymbolEnum {
 ```
 
 Unfortunately that is not (yet) available
+
+### Structured Concurrency
+
+I like this [article about structured concurrency](https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/). And I did read [V's answer](https://github.com/vlang/v/discussions/7610#discussioncomment-3068413), which basically is "Go has plenty such libs and you can build such a library in V as well". Which is true. 
+
+I like this article because it explains how programming evolved from goto to flow control statements and (black box) functions, and that this improved quality, re-use, error handling, testing, readability etc.. Then it goes on to make a similar case for go-like statements and structured concurrency, and how structured concurrency helps to avoid many common concurrency issues.
+
+It is true, a V-lib could be developed. Which I think misses the point a bit. If structured concurrency helps to avoid common concurrency bugs and improves code quality, then it should be the default and promoted in V's documentation as an improvement over Go. Currently V is marketing that is has a goto statement (sorry, a go statement).
+
