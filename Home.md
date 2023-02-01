@@ -1,4 +1,4 @@
-Welcome to the vlang-lessons-learnt wiki!
+Welcome to my vlang-lessons-learnt wiki!
 
 This repo is really only about documenting my experience with V-lang, gotchas, things to remember etc..
 The information are in no particular order. I plan to gain a bit of experience with V first, before
