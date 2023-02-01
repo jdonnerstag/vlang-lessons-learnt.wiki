@@ -10,7 +10,7 @@ raising issues with the core developers. Mostly to avoid asking stupid questions
 * (now available) `"\x00"`, the `"\x<hex>"` notation is not supported
 * (now available) `"\u<uuuu>"` for unicodes is also not supported
 
-I think V is a bit confused about C-style `\0` terminated strings and V-strings (len attribute). I fully understand that V's core needs to interact a lot with C-libs and C-interoperability should be easy for core and lib-developers. But should users care? Either V-string are C-style and `\0` terminates a string, but then we need a []byte that does not. Or the len attribute is used and `\0` has no special meaning. By means of special functions, e.g. from_cstring(), to_cstring() it might be handled. A CString struct probably requires a lot of copy & paste, since V has no String-interface which would allow for multiple different implementations.
+I think V is a bit confused about C-style `\0` terminated strings and V-strings (len attribute). I fully understand that V's core needs to interact a lot with C-libs and C-interoperability should be easy for core and lib-developers. But should users care? Either V-string are C-style and `\0` terminates a string, but then we need a []byte that does not. Or the len attribute is used and `\0` has no special meaning. By means of special functions, e.g. from_cstring(), to_cstring() it might be handled. A CString struct probably requires a lot of source code copy & paste, since V has no String-interface which would allow for multiple different implementations.
 
 ### Test that a method throws an error
 
@@ -67,7 +67,7 @@ This offers the following option
 * Create a soft-link in ~<user>/.modules to point to the directory where your module resides. 
 * Create a soft-link in your ./modules directory to point to the directory where your module resides. 
 
-I'm currently using the last one, as it provides me the most obvious which modules I'm using. 
+I'm currently using the last one.
 
 v.mod: I haven't tested what will happen if you create a soft-link in <home>.vmodules and then do an `vpm upgrade`.
 
@@ -145,8 +145,7 @@ struct X {
 }
 ```
 
-In that context, I also don't like that I'm not allowed to use system default as default value for a variable. V prints a warning, which, when generating production code with `-prod` will fail with an error message. It make the code more readable to add defaults, even when it is
-a system default.
+In that context, I also don't like that I'm not allowed to use system default as default value for a variable. V prints a warning, which, when generating production code with `-prod` will fail with an error message. It make the code more readable to add defaults, even when it is a system default.
 
 ### range, at, iterator conventions
 Unfortunatly V doesn't seem to have conventions for implementing certain syntactic sugar, e.g.
@@ -194,7 +193,7 @@ as panics can not be caught, not even in test code. I understand some sort of re
 ### Smart-cast and arrays
 `if obj is []int { eprintln(obj.len) }` is not working. It'll complain that `obj` has no `len` function. 
 
-I encountered this issue when trying to define some like:
+I encountered this issue when trying to define something like:
 ```
 type YamlValue = map[string]YamlValue | []YamlValue | string
 ```
@@ -350,7 +349,7 @@ Argh. I didn't create a test case for the V-devs. My fault. I had it ones that t
 
 When you create a struct with a ref variable, e.g. `struct Ax { b &Bref }` then the compiler complains upon initialising an `Ax` if you don't provide a reference. That is very good. Now consider `struct MyStruct { a Ax }`. When you do `m := MyStruct{}`, implicitely an 'Ax{}' is created, and in this situation the compiler does not complain. Instead a NULL reference is created :( , and will have an unpleasant surprise (panic) later on,
 
-### Common functionalialities and specialisations
+### Common functionalities and specialisations
 
 Apologies, this one will be a little longer.
 The use case (problem) first: The rosie compiler needs to generate byte code for different pattern, e.g. char, string, charset, groups and aliases. Rosie is a pattern language and supports multipliers (?, +, *, {n,m}) and predicates (<, >, !). There is a generic byte code pattern that can be applied for predicates and multipliers. Some pattern however benefit from optimized byte code. I seek a V-lang supported design pattern, that delivers easy to read, easy to maintain (no copy & paste) and flexible to modify source code. E.g. in a first implementation, it is fine for every rosie pattern to generate byte code for the generic pattern. Later, and step by step, optimized byte code will be generated for individual rosie patterns.
@@ -488,7 +487,7 @@ An interesting [idea](https://en.wikipedia.org/wiki/Uniform_Function_Call_Syntax
 ### Explicit module name vs implicit directory
 
 My little Rosie lib allows to combine different parsers, optimizers, compilers and runtimes. Initially I played with different instruction sets
-for the runtime virtual machine, then a core-0 parser and an RPL based parser, then different RPL dialects requiring additional parsers, and so on. I leverage V's module systems by creating a component directory, e.g. ./parser, and a subdirectory per parser. When I start with a new component, I often copy & paste something existing. Occassionally I forget to update the 'module ...' declarations. The V-compiler will complain ofcourse and usually the root cause is obvious, but it made me think: why do we need the 'module' statement? Why not leverage the directory name as module name. What is the additional value of being able to have multiple different modules within the same directory? Some people may argue that rules for directory names are dependent on the Operating System and the rules are different from module name rules (all lowercase etc.). But directory names can be checked as well. I'm uncertain.
+for the runtime virtual machine, then a core-0 parser and an RPL based parser, then different RPL dialects requiring additional parsers, and so on. I leverage V's module systems by creating a component directory, e.g. ./parser, and a subdirectory per parser. When I start with a new component, I often copy & paste something existing. Occassionally I forget to update the 'module ...' declarations. The V-compiler will complain of course and usually the root cause is obvious, but it made me think: why do we need the 'module' statement? Why not leverage the directory name as module name. What is the additional value of being able to have multiple different modules within the same directory? Some people may argue that rules for directory names are dependent on the Operating System and the rules are different from module name rules (all lowercase etc.). But directory names can be checked as well. I'm uncertain.
 
 ### Naming convention for receivers
 
@@ -513,7 +512,7 @@ fn (mut c Compiler) compile_elem(pat rosie.Pattern, alias_pat rosie.Pattern) ? {
 }
 ```
 
-### Raw string inconsitency
+### Raw string inconsistency
 
 You can define raw string literals like `r"\n"`. Raw means that what is in between the quotes will not be unescaped but is taken verbatim. `r"\n" == "\\n"`. It is not a big thing, but ocassionaly it makes the code (string) more readable, which is good. Unfortunately raw string literals are not consistently allowed where string literal are possible. E.g. the following declaration of a map with string key values, raises a compiler error message:
 ```
@@ -556,3 +555,10 @@ I like this article because it explains how programming evolved from goto to flo
 
 It is true, a V-lib could be developed. Which I think misses the point a bit. If structured concurrency helps to avoid common concurrency bugs and improves code quality, then it should be the default and promoted in V's documentation as an improvement over Go. Currently V is marketing that is has a goto statement (sorry, a go statement).
 
+### []int vs array[int]
+
+since recently V has generics. But arrays and maps are using an old syntax. For consistency reasons, I think it should be changed.
+
+### Scoped context
+
+I fully support his comments: https://github.com/vlang/v/discussions/7610#discussioncomment-4784873
